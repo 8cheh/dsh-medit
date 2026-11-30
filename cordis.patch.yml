@@ -1,0 +1,53 @@
+# medit bundle patch
+#
+# Two rows:
+#   1. dsh-medit      - the Host half (webServer routes under /medit/api) plus the
+#                       Client half declared in package.json `dsh.client`
+#                       (left-sidebar entry + full-page DAW panel).
+#   2. medit-mcp      - the MCP connection that gives the agent all 95 medit
+#                       tools as mcp__medit__<tool>. stdio only: medit's server
+#                       is `mcp.run(transport="stdio")` and takes no arguments.
+#
+# 没有填的路径请自己补：这个 bundle 不带任何机器相关的默认值。
+# 留空时编辑器不会启动，面板会提示「pythonPath 未配置」，
+# GET /medit/api/doctor 也会说明缺什么。
+- insert:
+    - id: dsh-medit
+      name: 'dsh-medit'
+      config:
+        # 装了 medit-mcp 的 Python 解释器（必填）。
+        # 例：C:\path\to\venv\Scripts\python.exe  或  /home/you/venv/bin/python
+        pythonPath: ''
+        # medit 的数据目录（预设 / 记忆 / 云配置）。留空 = medit 自己的默认值 ~/.medit。
+        # 例：C:\path\to\medit-home
+        meditHome: ''
+        # 分轨（Demucs）用的独立 Python。留空 = 不启用分轨。
+        demucsPython: ''
+        uiHost: '127.0.0.1'
+        uiPort: 8780
+        autoStart: false
+        startTimeoutMs: 60000
+        projectPath: ''
+        # 音乐生成助理用哪个 DSH 模型。
+        # 留空 = 跟随 DSH 当前选中的默认模型（换模型时助理自动跟着换）。
+        assistantProvider: ''
+        assistantModel: ''
+        # 把 DSH 模型暴露成 OpenAI 兼容端点，供 medit 的助手使用。
+        exposeLlmEndpoint: true
+    - id: medit-mcp
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: medit
+        transport: stdio
+        # 改成和上面 pythonPath 同一个解释器
+        command: ''
+        args:
+          - '-m'
+          - 'medit.mcp_server'
+        env:
+          PYTHONIOENCODING: 'utf-8'
+          # 与上面 meditHome 保持一致（两边共享同一份记忆/预设）；留空可删掉这行
+          # MEDIT_HOME: ''
+          # 与上面 demucsPython 保持一致；留空可删掉这行
+          # MEDIT_DEMUCS_PYTHON: ''
+        failOnStartupError: false

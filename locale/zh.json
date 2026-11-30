@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "medit 音乐编辑器",
+    "description": "左栏入口，内嵌 medit AI 音乐编辑器（DAW），并把全部 95 个 medit MCP 工具交给智能体。"
+  }
+}

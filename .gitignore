@@ -1,0 +1,27 @@
+# 依赖
+node_modules/
+
+# 测试产物
+.out/
+tests/live/
+tests/preview/
+
+# 上游源码（verify-docs.mjs 用来做比对，不提交）
+.upstream/
+
+# 本机环境与数据（绝不能提交）
+.medit/
+*.sldprt
+*.sldasm
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 日志与临时文件
+*.log
+*.tmp
+*.bak

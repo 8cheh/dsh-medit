@@ -1,0 +1,49 @@
+{
+  "name": "dsh-medit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "medit AI music editor (DAW) as a DSH plugin: a left-sidebar panel embedding the full medit web UI, all 95 medit MCP tools for the agent, and an OpenAI-compatible shim so the editor's assistant uses the model already configured in DSH.",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "medit",
+    "daw",
+    "music",
+    "mcp",
+    "cordis"
+  ],
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "src/index.js",
+    "src/llm-proxy.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/en.json",
+    "locale/zh.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node tests/check.mjs src && node tests/host-contract-test.mjs && node tests/client-test.mjs && node tests/contract-test.mjs && node tests/undefined-ref-test.mjs && node tests/llm-proxy-test.mjs && node tests/assistant-route-test.mjs && node tests/capabilities-test.mjs && node tests/verify-docs.mjs && node tests/selftest.mjs",
+    "test:live": "node tests/live-test.mjs",
+    "test:host": "node tests/host-test.mjs",
+    "preview": "node tests/make-preview.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["slots"]
+    }
+  }
+}
