@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/screenshot.jpg" alt="dsh-medit：左栏 medit 入口，整页音乐编辑器面板，顶部是助理模型与音频 AI 引擎状态" width="440" />
+</p>
+
 # dsh-medit
 
 把 [medit-mcp](https://pypi.org/project/medit-mcp/) 变成 [DSH](https://github.com/deepseek-ai) 插件：
