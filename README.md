@@ -165,6 +165,83 @@ npm run test:host
 
 测试清单和每套在验什么，见 [`tests/README.md`](tests/README.md)。
 
+## 故障排查
+
+### 导出音频失败：`System error`
+
+```
+writing ~47768_Electro Funk.wav failed:
+Error opening 'C:\Users\you\Music\~47768_Electro Funk.wav': System error.
+```
+
+**这不是 medit 的 bug，也不是插件的 bug。** 这是 Windows 的**完整性级别**问题。
+
+`~47768` 是 medit 导出时的临时文件（PID），它先写临时文件再改名，避免写一半崩掉
+留下坏文件。失败发生在写临时文件那一步。
+
+#### 原因
+
+Windows 有「完整性级别」（Integrity Level）机制：低级别进程不能写高级别的对象。
+
+如果你的**工作区目录被打了 Low 标签**，从这里启动的 Python 会被降到 Low IL 运行，
+于是：
+
+| | Low IL 进程 | Medium IL 进程 |
+| --- | --- | --- |
+| 写工作区（D 盘，Low） | ✅ | ✅ |
+| 写用户目录（C 盘，Medium） | ❌ | ✅ |
+| 读用户目录 | ✅ | ✅ |
+
+这就解释了为什么「能读不能写」，而且「导出到工作区正常、导出到 Music 失败」。
+
+#### 诊断
+
+```powershell
+<medit-venv>\Scripts\python.exe tests\check-export-permission.py
+```
+
+输出里的 `integrity level:` 如果是 `Low`，就是这个问题。
+
+也可以直接看目录有没有标签：
+
+```powershell
+icacls "D:\your\workspace" | findstr /i Mandatory
+```
+
+有 `Low Mandatory Level` 就是它。
+
+#### 修复
+
+**Windows**（需要管理员权限，改 SACL 要 `SeSecurityPrivilege`）：
+
+```powershell
+# 修复当前目录
+tests\fix-export-permission.bat
+
+# 或指定目录
+tests\fix-export-permission.bat "D:\your\workspace"
+```
+
+等价于一条命令：
+
+```powershell
+icacls "D:\your\workspace" /setintegritylevel Medium
+```
+
+**macOS / Linux**：
+
+```bash
+tests/fix-export-permission.sh ~/Music
+```
+
+这两个平台的导出失败通常是别的原因（目录不存在、没有写权限、macOS 的 TCC 保护），
+脚本会给出对应的提示。
+
+#### 为什么不改代码修
+
+因为根因在操作系统层面，改代码只能绕过（比如导出到临时目录再复制），
+但那样会引入新问题（跨盘复制、清理不干净）。把目录标签修对是更干净的解法。
+
 ## 已知限制
 
 - **思考链不显示**。medit 的前端 bundle 里没有 `thinking` / `reasoning` 的渲染代码

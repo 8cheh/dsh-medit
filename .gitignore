@@ -25,3 +25,6 @@ desktop.ini
 *.log
 *.tmp
 *.bak
+
+# npm 打包产物
+*.tgz

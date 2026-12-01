@@ -59,3 +59,22 @@ npm run test:host     # 真实起停 medit 进程
 - `ctx.mjs` —— 在 minified 大文件里找关键词上下文
 - `make-preview.mjs` —— 生成 UI 静态预览到 `.out/preview/`
 - `make-live-test.mjs` —— 生成 `live-test.mjs` 用的 HTML
+
+## 故障排查脚本
+
+这几个不是测试，是用户遇到问题时用的。
+
+| 文件 | 用途 |
+| --- | --- |
+| `check-export-permission.py` | 诊断「导出音频失败：System error」。打印当前进程的**完整性级别**，并真的往用户目录写一个 wav，指出哪个目录写不进去、为什么 |
+| `fix-export-permission.bat` | Windows 修复：把目录的完整性级别从 Low 设回 Medium（需要管理员权限） |
+| `fix-export-permission.sh` | macOS / Linux 的对应脚本，处理目录权限和 TCC 保护 |
+
+用 medit 的 python 跑诊断：
+
+```powershell
+<medit-venv>\Scripts\python.exe tests\check-export-permission.py
+```
+
+细节见主 README 的「故障排查」一节。
+
