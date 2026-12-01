@@ -1,7 +1,6 @@
 {
   "name": "dsh-medit",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "description": "medit AI music editor (DAW) as a DSH plugin: a left-sidebar panel embedding the full medit web UI, all 95 medit MCP tools for the agent, and an OpenAI-compatible shim so the editor's assistant uses the model already configured in DSH.",
   "keywords": [
@@ -14,6 +13,21 @@
     "cordis"
   ],
   "license": "MIT",
+  "author": "8cheh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/8cheh/dsh-medit.git"
+  },
+  "homepage": "https://github.com/8cheh/dsh-medit#readme",
+  "bugs": {
+    "url": "https://github.com/8cheh/dsh-medit/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": "./src/index.js",
     "./client": "./client.js",
