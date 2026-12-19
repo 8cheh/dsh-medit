@@ -1,9 +1,9 @@
 # 测试
 
-十套自动测试 + 两个需要本机环境的套件。全部通过才算完。
+十二套自动测试 + 两个需要本机环境的套件。全部通过才算完。
 
 ```bash
-npm test              # 十套自动测试（不需要 DSH 在跑，不需要装 medit）
+npm test              # 十二套自动测试（不需要 DSH 在跑，不需要装 medit）
 npm run test:live     # 真实浏览器渲染
 npm run test:host     # 真实起停 medit 进程
 ```
@@ -20,6 +20,8 @@ npm run test:host     # 真实起停 medit 进程
 | `llm-proxy-test.mjs` | OpenAI 兼容代理 48 项：SSE 协议、`tool_calls` 增量、`[DONE]` 终止、usage、非流式、请求翻译、图片丢弃、空 messages 拒绝、上游中途报错仍能干净收尾。**另含 18 条多轮工具对话断言**：`role:"tool"` 必须保留、assistant 的 `tool_calls` 必须变成 `tool-call` 块、每条消息要有 `id`、第二轮请求要能完整转发 |
 | `assistant-route-test.mjs` | 助理模型路由 20 项：默认**跟随 DSH 当前模型**、配置固定模型能覆盖、端点地址是绝对 URL、`status` 带助理信息、没有 llm 服务时给 503 而不是崩 |
 | `capabilities-test.mjs` | 音频 AI 能力清单 28 项：空机器（只有 `audio_to_midi` 可用、`noEngine=true`、每项 hint 是可操作的安装指引）、全装的机器（6/6）、编辑器没跑（200 + 说明）、`/api/state` 返回 500（不崩） |
+| `probe-cache-test.mjs` | 探活缓存的并发与失效：两条并发 `/status` 只打一次 `/api/state`（在途 Promise 合并）、失败的探活不进缓存、`stop()` 之后重新探活而不是报旧状态 |
+| `mutation-test.mjs` | 变异验证 `llm-proxy-test.mjs`：把 usage 的嵌套剥离改回去（`chunk.usage` → `chunk`），对应的断言必须 FAIL——防止断言变成永远绿的空壳 |
 | `verify-docs.mjs` | `docs/medit-tools.md` 与代码的一致性：文档里的工具名集合和 `mcp_server.py` 的注册表比对（上游源码不在时打印 `SKIP`，不假装比对过）；`client.js` 里报的 hex 颜色是否真实存在 |
 | `selftest.mjs` | **测试自己的变异验证** 17 项：往副本里注入已知 bug（删 `inject`、加未定义标识符、改 loader id、塞 hex 颜色、加未列出的文件…），确认对应的检查真的会 FAIL。防止测试变成永远绿的空壳 |
 

@@ -84,6 +84,9 @@ check('status() reports assistant info', /assistant:\s*\{/.test(src), null)
 // ---- 5. 端点地址必须是绝对 URL（medit 用字符串拼接再交给 urllib）
 check('absoluteLlmEndpoint exists', /function absoluteLlmEndpoint\s*\(/.test(src), null)
 check('it reads the Host origin from webServer', /getOrigin/.test(src), null)
+// 兜底顺序：getOrigin 缺失时先读 Harness 导出的 DSH_WEB_URL（带真实端口），
+// 最后才退回配置里的地址 + DSH_WEB_PORT/5100
+check('the endpoint fallback prefers DSH_WEB_URL over a guessed port', /DSH_WEB_URL/.test(src), null)
 
 // ---- 6. 不能有语法层面的死代码
 check('apply() is exported as a function', /export function apply\s*\(/.test(src), null)

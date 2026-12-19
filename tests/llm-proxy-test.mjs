@@ -111,6 +111,25 @@ const deps = (llm) => ({ llm, provider: 'test-provider', model: 'test-model' })
   check('every chunk has object=chat.completion.chunk', events.every((e) => e.object === 'chat.completion.chunk' || e.usage), events[0])
 }
 
+// ---- 1b. usage 的形状是 { type:'usage', usage:{...} }（DSH 真实 chunk）
+// 之前的读取只认扁平字段，拿到真实 chunk 时永远算 0；这里锁住嵌套形状。
+{
+  const llm = scriptedLlm([
+    { type: 'text-delta', text: 'ok' },
+    { type: 'usage', usage: { inputTokens: 120, outputTokens: 45 } },
+    { type: 'finish', reason: 'stop' },
+  ])
+  const { res, state } = fakeRes()
+  await chatCompletions(deps(llm), { messages: [{ role: 'user', content: 'hi' }], stream: true }, res)
+  const { events } = parseSse(state.body)
+  const usageEvent = events.find((e) => e.usage)
+  check(
+    'nested usage is read from chunk.usage',
+    usageEvent?.usage?.prompt_tokens === 120 && usageEvent?.usage?.completion_tokens === 45 && usageEvent?.usage?.total_tokens === 165,
+    usageEvent?.usage
+  )
+}
+
 // ---- 2. 流式：工具调用增量（medit 靠这个组装工具调用）
 {
   const llm = scriptedLlm([

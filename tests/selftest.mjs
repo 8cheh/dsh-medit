@@ -207,13 +207,25 @@ const mutations = [
   },
 ]
 
+/**
+ * 只复制构成包的文件：本地产物（playlist/、.out/、.medit/…）和 node_modules
+ * 既不参与检查，复制一遍又慢又占空间（playlist 有 800 MB+）。
+ */
+function shouldCopy(src) {
+  const name = src.split(/[\\/]/).pop()
+  if (src === pkgDir) return true
+  if (name === 'node_modules' || name === 'playlist') return false
+  if (name.startsWith('.') && name !== '.') return false
+  return true
+}
+
 let pass = 0
 let fail = 0
 const tmpRoot = mkdtempSync(join(tmpdir(), 'qa-selftest-'))
 try {
   // 1) the unmutated package must pass
   const clean = join(tmpRoot, 'clean')
-  cpSync(pkgDir, clean, { recursive: true })
+  cpSync(pkgDir, clean, { recursive: true, filter: shouldCopy })
   const cleanRes = runCheck(clean)
   if (cleanRes.code === 0) {
     console.log(`PASS  baseline: unmodified package exits 0`)
@@ -226,7 +238,7 @@ try {
   // 2) each mutation must be caught
   for (const mut of mutations) {
     const dir = join(tmpRoot, `mut-${mutations.indexOf(mut)}`)
-    cpSync(pkgDir, dir, { recursive: true })
+    cpSync(pkgDir, dir, { recursive: true, filter: shouldCopy })
     mut.fn(dir)
     const res = runCheck(dir)
     // WARN 级别的检查按设计不改退出码，只要求那句话出现在输出里；

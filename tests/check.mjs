@@ -531,9 +531,10 @@ function runChecks(pkgDir) {
   /* ------------------------------------------------------ 3. files coverage */
 
   const allFiles = walkDir(pkgDir).filter(
-  // tests/ 和 docs/ 是仓库内容，不是运行时文件；.out/ 是生成的产物。
-  // 它们不该进 npm 包，所以 files[] 覆盖检查里要跳过。
-  (f) => !/^(tests|docs|\.out|\.git)\//.test(f.replace(/\\/g, '/'))
+  // tests/ 和 docs/ 是仓库内容，不是运行时文件；.out/ 是生成的产物；
+  // playlist/ 是本地的音乐制作产物（不是插件运行时，也不进 npm 包）。
+  // 它们都不该进 npm 包，所以 files[] 覆盖检查里要跳过。
+  (f) => !/^(tests|docs|playlist|\.out|\.git)\//.test(f.replace(/\\/g, '/'))
 )
 
   add('3', 'files[] coverage', (c) => {

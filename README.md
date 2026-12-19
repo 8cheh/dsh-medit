@@ -13,7 +13,7 @@
 ├── client.js             Client 半边：左栏入口 + 整页面板（React 元素树，无构建步骤）
 ├── locale/{en,zh}.json   界面词表
 ├── cordis.patch.yml      bundle patch（两条：插件本体 + medit MCP 连接）
-├── tests/                13 套测试（10 个自动 + live/host 需环境）
+├── tests/                测试（12 套自动 + live/host 需环境）
 └── docs/medit-tools.md   95 个工具的清单与验证
 ```
 
@@ -145,7 +145,7 @@ uv pip install --python "$DEMUCS/bin/python" demucs numpy
 ## 测试
 
 ```bash
-npm test              # 10 套自动测试
+npm test              # 12 套自动测试
 npm run test:live     # 真实浏览器渲染（需要本机装了 Chrome/Edge）
 npm run test:host     # 真实起停 medit（需要设 DSH_MEDIT_PYTHON）
 npm run preview       # 生成 UI 静态预览

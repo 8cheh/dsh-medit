@@ -201,14 +201,29 @@ export function apply(ctx, rawConfig) {
    *
    * 这个接口一次要 1.5 秒左右，而 UI 每 5 秒轮询一次 status，
    * 所以结果缓存 2 秒：同一轮里 status 和 waitReady 不会各打一次。
+   *
+   * 另外缓存的是 Promise 而不是结果：并发的两次探活（比如面板刚打开时
+   * status 和 capabilities 同时打）在同一个在途请求上等待，不会各开一条
+   * 1.5 秒的连接。
    */
-  let probeCache = { at: 0, port: 0, data: null }
+  let probeCache = { at: 0, port: 0, data: null, pending: null, pendingPort: 0 }
   function probe(port) {
     const now = Date.now()
     if (probeCache.data && probeCache.port === port && now - probeCache.at < PROBE_CACHE_MS) {
       return Promise.resolve(probeCache.data)
     }
-    return new Promise((resolve) => {
+    if (probeCache.pending && probeCache.pendingPort === port) return probeCache.pending
+    const pending = new Promise((resolve) => {
+      let settled = false
+      const finish = (data) => {
+        if (settled) return
+        settled = true
+        // 只有仍是当前在途请求时才写缓存：stop() 或换端口后不能把旧结果写回去
+        if (probeCache.pending === pending) {
+          probeCache = { at: data ? Date.now() : 0, port, data, pending: null, pendingPort: 0 }
+        }
+        resolve(data)
+      }
       const req = http.request(
         {
           host: config.uiHost,
@@ -221,7 +236,7 @@ export function apply(ctx, rawConfig) {
         (res) => {
           if (res.statusCode !== 200) {
             res.resume()
-            resolve(null)
+            finish(null)
             return
           }
           let body = ''
@@ -237,22 +252,23 @@ export function apply(ctx, rawConfig) {
               data = null
             }
             if (!data || typeof data !== 'object' || !data.version) {
-              resolve(null)
+              finish(null)
               return
             }
-            probeCache = { at: Date.now(), port, data }
-            resolve(data)
+            finish(data)
           })
-          res.on('error', () => resolve(null))
+          res.on('error', () => finish(null))
         }
       )
       req.on('timeout', () => {
         req.destroy()
-        resolve(null)
+        finish(null)
       })
-      req.on('error', () => resolve(null))
+      req.on('error', () => finish(null))
       req.end()
     })
+    probeCache = { at: probeCache.at, port: probeCache.port, data: probeCache.data, pending, pendingPort: port }
+    return pending
   }
 
   /** Windows 上必须整棵树杀掉，否则 uvicorn 的子进程会变成孤儿继续占端口 */
@@ -406,7 +422,7 @@ export function apply(ctx, rawConfig) {
     state.url = ''
     state.port = 0
     // 刚杀掉的实例不能让缓存继续报"活着"
-    probeCache = { at: 0, port: 0, data: null }
+    probeCache = { at: 0, port: 0, data: null, pending: null, pendingPort: 0 }
     return Boolean(child)
   }
 
@@ -697,8 +713,14 @@ export function apply(ctx, rawConfig) {
       origin = ''
     }
     if (!origin) {
-      // 兜底：用配置里的 Host 地址。正常情况下 getOrigin 一定有值。
-      origin = `http://${config.uiHost === '0.0.0.0' ? '127.0.0.1' : config.uiHost}:${process.env.DSH_WEB_PORT || 5100}`
+      // 兜底：正常情况下 getOrigin 一定有值。没有时先读 Harness 自己导出的
+      // DSH_WEB_URL（它带着真实端口），最后才退回配置里的 Host 地址。
+      const envUrl = String(process.env.DSH_WEB_URL || '').trim()
+      if (/^https?:\/\//.test(envUrl)) {
+        origin = envUrl.replace(/\/+$/, '')
+      } else {
+        origin = `http://${config.uiHost === '0.0.0.0' ? '127.0.0.1' : config.uiHost}:${process.env.DSH_WEB_PORT || 5100}`
+      }
     }
     return `${origin.replace(/\/+$/, '')}${PREFIX}/llm/v1`
   }

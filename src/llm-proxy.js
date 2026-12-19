@@ -180,18 +180,21 @@ function chunkToOpenaiDelta(chunk) {
 }
 
 /**
- * 从 usage chunk 里取 token 数。
+ * 从一个 chunk 里取 token 数。
  *
- * DSH 的 usage chunk 字段名没有在公开 README 里写死，不同 adapter 可能给
- * inputTokens / input_tokens / promptTokens / prompt_tokens 中的任意一种。
- * 这里挨个试，取到就用，取不到算 0——medit 不显示 token 数，所以缺了不影响
- * 功能，但给对了更便于排查（也符合 OpenAI 协议的期望）。
+ * DSH 的 usage chunk 形状是 { type:'usage', usage:{ ... } }，字段名没有在公开
+ * README 里写死，不同 adapter 可能给 inputTokens / input_tokens / promptTokens /
+ * prompt_tokens 中的任意一种。这里先剥掉外面那层（调用方直接传 chunk.usage 时
+ * 也能用），再挨个试字段名，取到就用，取不到算 0——medit 不显示 token 数，
+ * 所以缺了不影响功能，但给对了更便于排查（也符合 OpenAI 协议的期望）。
  */
 function readUsage(usage) {
   if (!usage || typeof usage !== 'object') return null
+  // 调用方给的可能是整个 chunk（{ type:'usage', usage:{...} }），剥一层
+  const fields = usage.usage && typeof usage.usage === 'object' ? usage.usage : usage
   const pick = (...names) => {
     for (const n of names) {
-      const v = usage[n]
+      const v = fields[n]
       if (typeof v === 'number' && Number.isFinite(v)) return v
     }
     return 0
