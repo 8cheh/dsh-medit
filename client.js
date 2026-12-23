@@ -93,6 +93,11 @@ window.__ModuleLoader__.load({
       'caps.hideDetail': 'Hide',
       'caps.recheck': 'Recheck',
       'caps.optIn': 'If you ever want AI audio generation, install one of these:',
+      'stars.title': 'GitHub star history',
+      'stars.live': 'Live · refreshes every 5 min',
+      'stars.refresh': 'Refresh chart',
+      'stars.error': 'The Star History chart could not be loaded. Check your connection or open it on Star History.',
+      'stars.open': 'Open on Star History',
     }
 
     const zh = {
@@ -153,6 +158,11 @@ window.__ModuleLoader__.load({
       'caps.hideDetail': '收起',
       'caps.recheck': '重新检查',
       'caps.optIn': '以后想用 AI 生成音频的话，从这里挑一个装：',
+      'stars.title': 'GitHub Star 历史',
+      'stars.live': '实时 · 每 5 分钟刷新',
+      'stars.refresh': '刷新图表',
+      'stars.error': 'Star History 图表加载失败。请检查网络，或前往 Star History 查看。',
+      'stars.open': '在 Star History 打开',
     }
 
     // ---------------------------------------------------------------- HTTP
@@ -625,6 +635,66 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function StarHistoryCard({ tr }) {
+      const [expanded, setExpanded] = useState(false)
+      const [revision, setRevision] = useState(() => Date.now())
+      const [imageFailed, setImageFailed] = useState(false)
+      const refresh = useCallback(() => {
+        setImageFailed(false)
+        setRevision(Date.now())
+      }, [])
+
+      useEffect(() => {
+        if (!expanded) return undefined
+        const timer = setInterval(refresh, 5 * 60 * 1000)
+        return () => clearInterval(timer)
+      }, [expanded, refresh])
+
+      const imageUrl =
+        'https://api.star-history.com/svg?repos=8cheh/dsh-medit&type=Date&t=' + revision
+
+      return h(
+        'details',
+        {
+          className: 'medit-details',
+          onToggle: (event) => setExpanded(event.currentTarget.open),
+        },
+        h(
+          'summary',
+          null,
+          tr('stars.title'),
+          ' ',
+          h('span', { className: 'medit-chip' }, tr('stars.live'))
+        ),
+        h(
+          'div',
+          { className: 'medit-card medit-star-card' },
+          h(
+            'div',
+            { className: 'medit-card-head' },
+            h('a', {
+              className: 'medit-link',
+              href: 'https://star-history.com/#8cheh/dsh-medit&Date',
+              target: '_blank',
+              rel: 'noreferrer noopener',
+            }, tr('stars.open')),
+            h(Btn, { onClick: refresh }, tr('stars.refresh'))
+          ),
+          imageFailed
+            ? h('p', { className: 'medit-err' }, tr('stars.error'))
+            : h('img', {
+                key: revision,
+                className: 'medit-star-chart',
+                src: imageUrl,
+                alt: tr('stars.title'),
+                loading: 'lazy',
+                referrerPolicy: 'no-referrer',
+                onError: () => setImageFailed(true),
+              })
+        )
+      )
+    }
+
     // ---------------------------------------------------------------- 主面板
 
     function MeditPanel(props) {
@@ -860,7 +930,8 @@ window.__ModuleLoader__.load({
           h(Notice, { title: tr('notInstalled.title'), hint: tr('notInstalled.hint'), detail: status.pythonPath || '' },
             h(Btn, { onClick: load }, tr('recheck.button'))
           ),
-          h(DoctorCard, { tr })
+          h(DoctorCard, { tr }),
+          h(StarHistoryCard, { tr })
         )
       }
 
@@ -911,6 +982,7 @@ window.__ModuleLoader__.load({
         h(AssistantCard, { status, tr, onApply: applyAssistant, applying, applyResult }),
         // 音频 AI 引擎：本机哪些生成能力可用（对应 medit 那句 "no AI engine available"）
         h(CapabilitiesCard, { tr }),
+        h(StarHistoryCard, { tr }),
         status.running
           ? h(
               'div',
@@ -1251,6 +1323,11 @@ window.__ModuleLoader__.load({
   font-size: 11.5px; flex: 0 0 auto;
 }.medit-details summary { cursor: pointer; color: var(--dsw-alias-label-secondary); user-select: none; }
 .medit-details summary:focus-visible { outline: 2px solid var(--dsw-alias-label-primary); outline-offset: 2px; }
+.medit-star-chart {
+  display: block; width: 100%; max-height: 260px; min-height: 120px;
+  object-fit: contain; margin-top: 8px; border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-1);
+}
 @media (max-width: 720px) {
   .medit-head { gap: 8px; }
   .medit-subtitle { display: none; }

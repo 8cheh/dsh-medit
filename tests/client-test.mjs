@@ -85,6 +85,7 @@ function flatten(node, out = [], depth = 0) {
     for (const key of ['title', 'hint', 'aria-label', 'placeholder']) {
       if (typeof props?.[key] === 'string') out.push(props[key])
     }
+    if (type === 'img' && typeof props?.src === 'string') out.push(props.src)
     // 组件的 children 通过 props.children 传入，渲染路径要走这里
     if (typeof props?.children === 'string') out.push(props.children)
     out.push(`<${type}>`)
@@ -262,6 +263,7 @@ const runningTree = renderWithStatus(main.component, runningStatus)
 const runningFlat = flatten(runningTree).join(' ')
 check('running state renders an iframe', runningFlat.includes('<iframe>'), runningFlat.slice(0, 120))
 check('running state shows the url', runningFlat.includes('http://127.0.0.1:8780'), null)
+check('running state renders the Star History API chart', runningFlat.includes('https://api.star-history.com/svg?repos=8cheh/dsh-medit&type=Date'), null)
 check('iframe has a sandbox-free allow list', JSON.stringify(runningTree).includes('autoplay'), null)
 check('running state offers stop', runningFlat.includes('stop.button'), null)
 
@@ -271,6 +273,7 @@ const niTree = renderWithStatus(main.component, notInstalled)
 const niFlat = flatten(niTree).join(' ')
 check('not-installed state shows the python path', niFlat.includes('python.exe'), niFlat.slice(0, 160))
 check('not-installed state offers recheck', niFlat.includes('recheck.button'), null)
+check('Star History remains available without the medit runtime', niFlat.includes('https://api.star-history.com/svg?repos=8cheh/dsh-medit&type=Date'), null)
 
 // 未启动状态
 const stopped = { ...runningStatus, running: false, managed: false, url: '' }

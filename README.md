@@ -29,6 +29,8 @@ Anthropic / OpenAI / Gemini / Ollama 的 key。这个插件把这一层拆掉了
   也可以在配置里钉死某个 provider/model。
 - **95 个工具双向可用**。智能体通过 MCP 拿 `mcp__medit__<tool>`；编辑器里的助理
   用的是同一批工具、同一套 schema。
+- **实时 Star History 图表**。面板提供可展开的 GitHub star 历史图，使用 Star
+  History 的 SVG API；图表展开时每 5 分钟自动刷新，也可手动刷新。
 
 ## 安装
 
